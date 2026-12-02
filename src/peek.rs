@@ -59,6 +59,21 @@ pub fn visible_source(src: HWND) -> Option<RECT> {
     }
 }
 
+/// Kis méretre tett ablak képe: a Windows (DWM) megőrzi az ablak utolsó képét a kicsinyítés
+/// előtti méretben (ezt mutatja az Alt+Tab is). A méretét csak egy bejegyzett kiskép adja meg,
+/// ezért egy próba-bejegyzéssel kérdezzük le. A láthatatlan átméretező szegély itt benne marad
+/// (átlátszó, a kicsinyített képen alig pár képpont).
+pub fn iconic_source(dest: HWND, src: HWND) -> Option<RECT> {
+    use windows::Win32::Graphics::Dwm::DwmQueryThumbnailSourceSize;
+    unsafe {
+        let id = DwmRegisterThumbnail(dest, src).ok()?;
+        let size = DwmQueryThumbnailSourceSize(id);
+        let _ = DwmUnregisterThumbnail(id);
+        let s = size.ok()?;
+        (s.cx > 32 && s.cy > 32).then_some(RECT { left: 0, top: 0, right: s.cx, bottom: s.cy })
+    }
+}
+
 /// A forrás méretarányát megtartva a dobozba illeszti (középre).
 pub fn fit(boxr: Rectf, src: &RECT) -> Rectf {
     let sw = (src.right - src.left).max(1) as f64;
@@ -91,6 +106,62 @@ pub fn show_thumb(dest: HWND, src: HWND, rect: RECT, source: RECT) -> Option<isi
 pub fn drop_thumb(id: isize) {
     unsafe {
         let _ = DwmUnregisterThumbnail(id);
+    }
+}
+
+/// Jelzés a Chromium-alapú programoknak (Chrome, Edge, Electron-appok), hogy kisképek látszanak.
+///
+/// Ezek a programok a teljesen takart ablakukba nem rajzolnak (pl. két egymás fölötti Chrome-ablak
+/// közül a hátsóba), így a kisképük üres maradna. Kivétel, amikor a Windows tálcájának
+/// előnézete (`TaskListThumbnailWnd`) vagy az Alt+Tab nézet megjelenik: ezt egy rendszerszintű
+/// eseményfigyelővel, az ablak osztálynevéből ismerik fel, és addig minden ablakukat láthatónak
+/// veszik, amíg el nem tűnik. Ezért az előnézet idejére egy ilyen nevű, láthatatlan ablakot
+/// jelenítünk meg (ugyanazt a jelzést adja, mint a tálca).
+pub struct ThumbSignal {
+    hwnd: isize,
+    on: bool,
+}
+
+impl ThumbSignal {
+    pub fn new() -> Self {
+        use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+        use windows::Win32::UI::WindowsAndMessaging::{
+            CreateWindowExW, DefWindowProcW, RegisterClassW, WINDOW_EX_STYLE, WNDCLASSW, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
+            WS_EX_TRANSPARENT, WS_POPUP,
+        };
+        use windows::core::w;
+        unsafe extern "system" fn wndproc(
+            hwnd: HWND,
+            msg: u32,
+            wp: windows::Win32::Foundation::WPARAM,
+            lp: windows::Win32::Foundation::LPARAM,
+        ) -> windows::Win32::Foundation::LRESULT {
+            unsafe { DefWindowProcW(hwnd, msg, wp, lp) }
+        }
+        let hwnd = unsafe {
+            let inst = GetModuleHandleW(None).unwrap_or_default();
+            let class = w!("TaskListThumbnailWnd");
+            let wc = WNDCLASSW { lpfnWndProc: Some(wndproc), hInstance: inst.into(), lpszClassName: class, ..Default::default() };
+            RegisterClassW(&wc);
+            // rétegzett, de sosem rajzolt, kattintásokat átengedő 1×1-es ablak a képernyőn kívül
+            let ex: WINDOW_EX_STYLE = WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
+            CreateWindowExW(ex, class, w!(""), WS_POPUP, -32000, -32000, 1, 1, None, None, Some(inst.into()), None)
+                .map(|h| h.0 as isize)
+                .unwrap_or(0)
+        };
+        ThumbSignal { hwnd, on: false }
+    }
+
+    /// Megjeleníti (a kisképek mellé) vagy elrejti a jelzőablakot.
+    pub fn set(&mut self, on: bool) {
+        use windows::Win32::UI::WindowsAndMessaging::{SW_HIDE, SW_SHOWNOACTIVATE, ShowWindow};
+        if self.hwnd == 0 || self.on == on {
+            return;
+        }
+        self.on = on;
+        unsafe {
+            let _ = ShowWindow(HWND(self.hwnd as *mut core::ffi::c_void), if on { SW_SHOWNOACTIVATE } else { SW_HIDE });
+        }
     }
 }
 

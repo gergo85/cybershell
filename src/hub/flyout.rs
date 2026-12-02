@@ -39,11 +39,19 @@ pub(crate) struct FlyWin {
     /// A kérő szekció közepe a sáv mentén (fizikai pixel): a tartalomhoz igazított magasságnál
     /// (Események) ehhez képest marad a helyén.
     pub(crate) along: i32,
+    /// Az Események legutóbb mért magassága (CSS-pixel): legközelebb ezzel nyílik meg, hogy a
+    /// tartalomhoz igazítás ne ugrassza (megnyitáskor a teljes magasságból húzódott össze).
+    pub(crate) events_h: Option<f64>,
 }
 
 /// Az oldalpanel mérete CSS-pixelben.
 pub(crate) const FLY_W: f64 = 380.0;
 pub(crate) const FLY_H: f64 = 640.0;
+
+/// Az Események tartalomhoz igazított magassága fizikai pixelben (`full`: a teljes magasság).
+fn events_height(css_h: f64, scale: f64, full: i32) -> i32 {
+    ((css_h.max(160.0) * scale).ceil() as i32).min(full)
+}
 
 impl FlyWin {
     pub(crate) fn new((window, webview, hwnd): PopupParts) -> Self {
@@ -58,6 +66,7 @@ impl FlyWin {
             kind: "weather",
             bar: 0,
             along: 0,
+            events_h: None,
         }
     }
 }
@@ -110,14 +119,16 @@ impl Hub {
         if self.fullscreen.contains(&bar_mon) {
             log(format!("oldalpanel ({kind}): a képernyő teljes képernyősnek jelölt, de a panelre kattintottak, megnyílik"));
         }
-        // nyitott beállítások: azok kiúsznak, az oldalpanel pedig megnyílik
-        if self.settings_visible() {
-            self.settings_eval(&json!({ "type": "hide" }));
-        }
+        // nyitott beállítások mellett azok fölött nyílik (lásd `Hub::settings_dismiss`)
         let scale = bar_scale.max(0.5);
         let work = appbar::work_area_of(bar_rect);
         let w = (FLY_W * scale).round() as i32;
-        let h = ((FLY_H * scale).round() as i32).min(work.bottom - work.top - 12);
+        let full = ((FLY_H * scale).round() as i32).min(work.bottom - work.top - 12);
+        // az Események a legutóbb mért magasságával nyílik (a felület utána pontosítja)
+        let h = match (kind, self.fly.as_ref().and_then(|f| f.events_h)) {
+            ("events", Some(css_h)) => events_height(css_h, scale, full),
+            _ => full,
+        };
         // a szekció közepéhez igazodik (függőleges panelnél magasságban, vízszintesnél oldalirányban)
         let mid = |a: &str, b: &str| (msg[a].as_f64().unwrap_or(0.0) + msg[b].as_f64().unwrap_or(0.0)) / 2.0;
         let along = if is_vertical(bar_edge) { mid("top", "bottom") } else { mid("left", "right") };
@@ -318,14 +329,15 @@ impl Hub {
     /// Az Események listája a tartalmához igazítja a magasságát (kevés eseménynél ne maradjon
     /// üres hely alul): `css_h` a felület által mért magasság CSS-pixelben, legfeljebb a teljes.
     pub(crate) fn fly_fit(&mut self, css_h: f64) {
-        let Some(f) = self.fly.as_ref().filter(|f| f.visible && f.kind == "events") else { return };
+        let Some(f) = self.fly.as_mut().filter(|f| f.visible && f.kind == "events") else { return };
+        f.events_h = Some(css_h);
         let (bar, along) = (f.bar, f.along);
         let Some((bar_rect, bar_edge, bar_scale)) = self.bars.get(bar).map(|b| (b.rect, b.edge, b.scale)) else { return };
         let scale = bar_scale.max(0.5);
         let work = appbar::work_area_of(bar_rect);
         let w = (FLY_W * scale).round() as i32;
         let full = ((FLY_H * scale).round() as i32).min(work.bottom - work.top - 12);
-        let h = ((css_h.max(160.0) * scale).ceil() as i32).min(full);
+        let h = events_height(css_h, scale, full);
         let (left, top) = popup_pos(bar_rect, bar_edge, w, h, along, work);
         if let Some(f) = self.fly.as_ref() {
             unsafe {
@@ -364,6 +376,7 @@ impl Hub {
             "cal-help" => {
                 wintrack::shell_open("https://calendar.google.com/calendar/r/settings", "", "", false);
                 self.fly_hide(false);
+                self.settings_dismiss();
             }
             "log" => log(format!("[időjárás] {}", msg["text"].as_str().unwrap_or(""))),
             _ => {}

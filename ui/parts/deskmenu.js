@@ -58,10 +58,12 @@
         const l = label(it.label || '');
         it.mn = l.key;
         const mark = it.check === 'radio' ? '<b class="dm-radio"></b>' : it.check ? svg('check') : '';
+        // a pipa vagy a parancs ikonja egy közös helyen a sor elején (a Windows menüiben egy
+        // parancsnak ritkán van mindkettő; ilyenkor a pipa látszik)
         const icon = typeof it.icon === 'number' ? `<img src="/__deskicon/${seq}/${it.icon}" alt="">` : '';
         const cls = ['dm-item', it.disabled ? 'off' : '', it.default ? 'def' : '', it.sub ? 'has-sub' : ''].filter(Boolean).join(' ');
         return `<button class="${cls}" data-i="${i}" tabindex="-1">
-            <span class="dm-mark">${mark}</span><span class="dm-icon">${icon}</span>
+            <span class="dm-mark">${mark || icon}</span>
             <span class="dm-label">${l.html}</span>
             <span class="dm-key">${it.key ? esc(it.key) : ''}</span>
             <span class="dm-arrow">${it.sub ? svg('right') : ''}</span>

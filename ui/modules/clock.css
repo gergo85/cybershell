@@ -1,4 +1,7 @@
-/* Idő: egysoros óra és perc, alatta a másodperc-sáv. */
+/* Idő: egysoros óra és perc, alatta a másodperc-sáv. Kattintható (a Windows dátum- és időbeállításai). */
+.clock { position: relative; margin: -4px; padding: 4px; cursor: pointer; transition: background-color .12s ease; }
+.clock:hover { background: color-mix(in srgb, var(--c-alt) 6%, transparent); }
+.clock:hover h3 { color: var(--c-alt); }
 .clock-row {
   display: flex; align-items: baseline; justify-content: center;
   font-size: 30px; line-height: 1;

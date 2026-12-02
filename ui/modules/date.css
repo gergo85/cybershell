@@ -1,24 +1,26 @@
-/* Dátum: év, hónap és nap, alatta a hét. Kattintható (naptár). */
+/* Dátum: balra az év, a hónap és a nap, jobbra a hét sorszáma. Kattintható (naptár). */
 .date { position: relative; margin: -4px -4px; padding: 4px; gap: 4px; cursor: pointer; transition: background-color .12s ease; }
 .date:hover, .date.open { background: color-mix(in srgb, var(--c-alt) 6%, transparent); }
 .date:hover h3, .date.open h3 { color: var(--c-alt); }
-.date-stack {
+/* két sor: fent az év (vagy a hónap és a nap) és a hét sorszáma, lent a másik sor és a hét
+   rövid felirata; soronként rendezve, hogy a keskeny panelen is kiférjen */
+.date-rows {
   display: flex; flex-direction: column;
-  font-size: 17px; line-height: 1.05; color: var(--c-text-dim);
+  font-size: 17px; line-height: 1.05;
   font-variation-settings: "wdth" 75, "wght" 600;
   font-variant-numeric: tabular-nums;
 }
-.week {
-  font: 700 9px/1 var(--f-mono); letter-spacing: .12em;
-  color: color-mix(in srgb, var(--c-alt) 75%, transparent);
+.date-line { display: flex; align-items: baseline; justify-content: space-between; gap: 1px; white-space: nowrap; }
+/* az év halványabb, a hónap és a nap (a fontosabb) élénkebb */
+.date-line .dy { color: var(--c-text-dim); }
+.date-line .dmd { color: color-mix(in srgb, var(--c-text) 92%, #fff); }
+/* a hét a dátumnál kisebb és visszafogottabb: fent a sorszám, alatta a rövid felirat */
+.wk-n { flex: none; font-size: 12px; font-weight: inherit; color: color-mix(in srgb, var(--c-alt) 80%, transparent); }
+.wk-l {
+  flex: none; align-self: flex-start; margin: 1px -.02em 0 0; font: 700 8px/1 var(--f-mono); letter-spacing: .02em;
+  color: color-mix(in srgb, var(--c-alt) 60%, transparent);
 }
 
-/* álló panelen a dátum és a hét középre rendezve */
-.right:not(.horiz) .date-stack { align-items: center; }
-.right:not(.horiz) .week { text-align: center; }
-
-/* kompakt nézet: a hét nélkül */
-#dateSec.compact .week { display: none; }
-
-/* vízszintes panelen */
+/* vízszintes panelen: van hely, a két sor lazábban */
 .right.horiz .date { margin: -4px; }
+.right.horiz .date-rows { line-height: 1.35; }

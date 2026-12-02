@@ -144,7 +144,7 @@
 }
 .cal-ev.live { background: color-mix(in srgb, var(--c) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 40%, transparent); }
 .cal-when { display: flex; flex-direction: column; gap: 3px; font: 700 11px/1 var(--f-mono); color: var(--c); }
-.cal-when em { font-style: normal; font-weight: 400; font-size: 10px; color: var(--c-text-dim); }
+.cal-when em { font-style: normal; font-weight: 400; color: var(--c-text-dim); }
 .cal-what { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .cal-what b { font-size: 13px; line-height: 1.25; font-weight: normal; color: var(--c-text); font-variation-settings: "wdth" 85, "wght" 600; overflow-wrap: anywhere; }
 .cal-what small { font: 400 10px/1.3 var(--f-mono); color: var(--c-text-dim); overflow-wrap: anywhere; }
@@ -202,9 +202,11 @@
 
 /* ───────────── névnap a naptárban (külön sor, nem esemény) ───────────── */
 .cal-names {
-  display: flex; align-items: center; gap: 7px; margin: -2px 0 10px; padding: 0 0 9px;
+  /* a fejléc alatti és a szaggatott vonal feletti hely egyforma: a sor középen áll */
+  display: flex; align-items: center; gap: 7px; margin: 0 0 10px; padding: 0 0 7px;
   border-bottom: 1px dashed color-mix(in srgb, var(--c-alt) 14%, transparent);
 }
 .cal-names svg { flex: none; width: 13px; height: 13px; color: var(--c-text-dim); }
-.cal-names span { flex: none; font: 400 9.5px/1 var(--f-mono); letter-spacing: .1em; color: var(--c-text-dim); }
+/* a csupa nagybetűs felirat 1 px-lel lejjebb: optikailag a név kisbetűinek közepéhez igazodik */
+.cal-names span { flex: none; position: relative; top: 1px; font: 400 9.5px/1 var(--f-mono); letter-spacing: .1em; color: var(--c-text-dim); }
 .cal-names b { min-width: 0; font-size: 12px; font-weight: normal; color: var(--c-text); font-variation-settings: "wdth" 85, "wght" 550; overflow-wrap: anywhere; }

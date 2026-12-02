@@ -201,9 +201,7 @@ impl Hub {
         });
         let Some(idx) = idx else { return };
         let Some((bar_rect, bar_edge, bar_scale)) = self.bars.get(idx).map(|b| (b.rect, b.edge, b.scale)) else { return };
-        if self.settings_visible() {
-            self.settings_eval(&json!({ "type": "hide" }));
-        }
+        // nyitott beállítások mellett azok fölött nyílik (lásd `Hub::settings_dismiss`)
         self.peek_hide();
         self.fly_hide(false);
         let scale = bar_scale.max(0.5);
@@ -281,8 +279,11 @@ impl Hub {
     /// Bezárás egy indítás után. A fókuszt nem adjuk vissza az előző ablaknak: azzal az épp
     /// induló program ablaka mögé kerülne. Helyette az első új ablakát hozzuk előre, ha a Windows
     /// mégis a többi mögött nyitná meg. `known`: az indítás előtt már meglévő ablakok.
+    /// A nyitott beállítások is kiúsznak (a böngészőben megnyitott keresés vagy cím gyakran nem
+    /// nyit új ablakot, ezért nem várunk rá).
     fn launcher_hide_launched(&mut self, known: HashSet<isize>) {
         self.launcher_close(false, false);
+        self.settings_dismiss();
         self.launch_watch = Some(WindowWatch::new(known, Duration::from_secs(8)));
     }
 

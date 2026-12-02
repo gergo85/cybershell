@@ -298,6 +298,12 @@ impl Hub {
     }
 
     /// Ha nyitva vannak a beállítások, kiúsznak (pl. egy programikonra kattintottak).
+    ///
+    /// A szabály nyitott beállítások mellett: ami programot vagy ablakot hoz elő (programikon,
+    /// Eszköztár, a Start menüből vagy a keresőből indított program, az előnézetben kiválasztott
+    /// ablak), az kiúsztatja őket, különben a program alattuk nyílna meg. A felugró panelek
+    /// (Start menü, kereső, oldalpanelek, ablakelőnézet) viszont fölöttük nyílnak, és a bezárásuk
+    /// után a beállítások ott maradnak, ahol voltak (a fókusz is visszakerül rájuk).
     pub(crate) fn settings_dismiss(&mut self) {
         if self.settings_visible() {
             self.settings_eval(&json!({ "type": "hide" }));

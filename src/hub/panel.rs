@@ -65,6 +65,11 @@ impl Hub {
                 let key = msg["key"].as_str().unwrap_or("").to_string();
                 self.recent_open(&key);
             }
+            // Idő: a Windows „Dátum és idő” beállításai
+            ("cmd", "clock") => {
+                self.settings_dismiss();
+                wintrack::shell_open("ms-settings:dateandtime", "", "", false);
+            }
             // Terhelés: a Feladatkezelő
             ("cmd", "taskmgr") => {
                 self.settings_dismiss();

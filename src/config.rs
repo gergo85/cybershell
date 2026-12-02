@@ -133,7 +133,7 @@ pub const PANEL_MODULES: &[PanelModule] = &[
     PanelModule { id: "load", default: Shown::Never, compact: false },
     PanelModule { id: "network", default: Shown::Always, compact: true },
     PanelModule { id: "clock", default: Shown::Always, compact: true },
-    PanelModule { id: "date", default: Shown::Never, compact: true },
+    PanelModule { id: "date", default: Shown::Never, compact: false },
     PanelModule { id: "events", default: Shown::Never, compact: true },
     PanelModule { id: "laptop", default: Shown::Always, compact: false },
     PanelModule { id: "peripherals", default: Shown::Always, compact: false },
@@ -162,8 +162,7 @@ pub struct Sections {
     /// A Laptop gombjainak sorrendje: "wifi", "battery", "network", "bluetooth".
     pub laptop_order: Vec<String>,
     /// Kompakt nézetben lévő modulok (csak a kompakt nézettel rendelkezők): a Claude és a Codex
-    /// a nullázásig hátralévő idő és a frissítés sora nélkül, az Idő a másodperc-sáv, a Dátum a
-    /// hét nélkül.
+    /// a nullázásig hátralévő idő és a frissítés sora nélkül, az Idő a másodperc-sáv nélkül.
     pub compact: Vec<String>,
 }
 

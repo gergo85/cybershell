@@ -731,10 +731,11 @@ impl Hub {
             self.periph_feed.next = now + Duration::from_secs(30);
             self.periph_poll();
         }
-        // Események: a naptárak tízpercenként (a letöltés a gyorsítótárat is figyeli)
+        // Események: a naptárak tízpercenként. Mindig valódi letöltés: a gyorsítótár is tíz percig
+        // érvényes, így a második alkalom a régi adatot kapta volna (a panel csak 20 percenként frissült)
         if self.cfg.sections.shows("events") && now >= self.calendar.next {
             self.calendar.next = now + Duration::from_secs(10 * 60);
-            self.calendar_fetch(false);
+            self.calendar_fetch(true);
         }
         if now >= self.power_feed.next {
             self.power_feed.next = now + Duration::from_secs(20);
@@ -1110,8 +1111,12 @@ impl Hub {
             return;
         }
         self.refocus = None;
-        let popup_open = self.settings_visible() || self.launcher_visible() || self.fly_visible();
-        if popup_open {
+        if self.launcher_visible() || self.fly_visible() {
+            return;
+        }
+        // a nyitott beállítások fölött nyílt felugró panel zárult be: a fókusz azokhoz tér vissza
+        if let Some(s) = self.settings.as_ref().filter(|s| s.visible) {
+            wintrack::activate(s.hwnd);
             return;
         }
         let own = self.own_hwnds();
@@ -1240,6 +1245,10 @@ impl Hub {
         }
         self.shut_down = true;
         self.reset_borders();
+        // a Chrome-ablakok ne maradjanak „kiskép látszik” állapotban
+        if let Some(pk) = self.peek.as_mut() {
+            pk.signal.set(false);
+        }
         for b in &self.bars {
             if b.registered {
                 appbar::unregister(b.hwnd);

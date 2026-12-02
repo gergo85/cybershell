@@ -6,13 +6,13 @@
   // az ikonválasztó mátrixa (a program saját ikonja után), témák szerint csoportosítva
   const ICON_CHOICES = [
     'browser', 'globe', 'link', 'code', 'terminal', 'bug', 'robot', 'database', 'folder', 'archive', 'panels', 'grid', 'list', 'layers',
-    'file', 'doc', 'sheet', 'text', 'notes', 'book', 'news', 'bookmark', 'clipboard', 'calc', 'pie', 'trend', 'translate',
-    'mail', 'inbox', 'send', 'chat', 'bell', 'calendar', 'clock', 'timer', 'music', 'headphones', 'mic', 'podcast', 'video', 'film',
-    'photo', 'camera', 'design', 'palette', 'brush', 'pen', 'scissors', 'enhance', 'picker', 'snip', 'cube', 'game', 'dice', 'trophy',
-    'crown', 'ghost', 'smile', 'rocket', 'spark', 'star', 'heart', 'fire', 'bolt', 'bulb', 'leaf', 'coffee', 'gift', 'cart', 'tag',
-    'coin', 'wallet', 'bank', 'briefcase', 'school', 'bar', 'map', 'place', 'pin', 'flag', 'compass', 'target', 'home', 'car', 'plane',
-    'anchor', 'planet', 'cloud', 'download', 'server', 'pc', 'laptop', 'monitor', 'phone', 'keyboard', 'mouse', 'chip', 'gpu', 'ram',
-    'disk', 'board', 'plug', 'network', 'wifi', 'bluetooth', 'printer', 'qr', 'shield', 'lock', 'key', 'eye', 'box', 'user', 'fitness',
+    'file', 'doc', 'sheet', 'text', 'notes', 'book', 'news', 'bookmark', 'clipboard', 'todo', 'calc', 'pie', 'stats', 'trend', 'translate',
+    'mail', 'inbox', 'send', 'chat', 'bell', 'calendar', 'clock', 'timer', 'music', 'headphones', 'mic', 'podcast', 'video', 'film', 'tv',
+    'photo', 'camera', 'design', 'palette', 'brush', 'pen', 'scissors', 'enhance', 'picker', 'snip', 'cube', 'puzzle', 'game', 'dice', 'trophy',
+    'crown', 'ghost', 'smile', 'rocket', 'spark', 'star', 'heart', 'fire', 'bolt', 'bulb', 'leaf', 'coffee', 'food', 'gift', 'cart', 'tag',
+    'coin', 'wallet', 'bank', 'briefcase', 'school', 'bar', 'map', 'place', 'pin', 'flag', 'compass', 'target', 'home', 'car', 'train', 'plane',
+    'anchor', 'planet', 'cloud', 'download', 'sync', 'server', 'pc', 'laptop', 'monitor', 'phone', 'keyboard', 'mouse', 'chip', 'gpu', 'ram',
+    'disk', 'board', 'plug', 'network', 'wifi', 'bluetooth', 'printer', 'qr', 'shield', 'lock', 'key', 'eye', 'box', 'user', 'users', 'fitness',
     'settings', 'wrench', 'search', 'hash', 'start', 'github', 'sun', 'moon', 'app'];
 
   window.HUB.settingsPanes.push({

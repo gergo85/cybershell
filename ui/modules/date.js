@@ -1,5 +1,6 @@
-// Dátum: év, hónap és nap (a Dátum és idő beállítás formátumában), alatta a hét sorszáma (ISO 8601). Kattintásra a panel mellett
-// kinyílik a naptár (parts/flyout.js).
+// Dátum: balra az év, a hónap és a nap (a Dátum és idő beállítás formátumában; a hónap és a nap
+// élénkebb, mint az év), jobbra a hét sorszáma (ISO 8601). Kattintásra a panel mellett kinyílik a
+// naptár (parts/flyout.js).
 (() => {
   const { defineModule, $, T, dateLines } = window.HUB;
 
@@ -17,13 +18,13 @@
     title: 'secDate',
     name: 'sDate',
     defaultOn: false,
-    // kompakt nézet: a hét nélkül
-    compact: 'calendar',
     className: 'date',
     tip: 'calOpen',
     html: () => `
-      <div class="date-stack"><span id="dy">----</span><span id="dmd">--</span></div>
-      <div class="week" id="week">&nbsp;</div>`,
+      <div class="date-rows">
+        <div class="date-line"><span id="dTop">----</span><b class="wk-n" id="week">--</b></div>
+        <div class="date-line"><span id="dBottom">--</span><span class="wk-l">${T('calWeekShort')}</span></div>
+      </div>`,
     setup(ctx) {
       ctx.el.addEventListener('click', () => {
         if (ctx.demo) return ctx.toast('Demo: calendar');
@@ -32,9 +33,13 @@
       return {
         tick(d) {
           const [top, bottom] = dateLines(d);
-          $('dy').textContent = top;
-          $('dmd').textContent = bottom;
-          $('week').textContent = T('week', { n: isoWeek(d) });
+          // melyik sor az év (a formátumtól függően fent vagy lent): az halványabb
+          const yearTop = top.startsWith(String(d.getFullYear()));
+          $('dTop').textContent = top;
+          $('dTop').className = yearTop ? 'dy' : 'dmd';
+          $('dBottom').textContent = bottom;
+          $('dBottom').className = yearTop ? 'dmd' : 'dy';
+          $('week').textContent = isoWeek(d);
         },
         // a dátum kiemelve, amíg a naptár nyitva van
         message(msg) {
@@ -43,11 +48,11 @@
       };
     },
     strings: {
-      hu: { secDate: '// DÁTUM', sDate: 'Dátum', week: '{n}. HÉT', calOpen: 'Naptár' },
-      en: { secDate: '// DATE', sDate: 'Date', week: 'WEEK {n}', calOpen: 'Calendar' },
-      pl: { secDate: '// DATA', sDate: 'Data', week: 'TYDZ. {n}', calOpen: 'Kalendarz' },
-      de: { secDate: '// DATUM', sDate: 'Datum', week: 'KW {n}', calOpen: 'Kalender' },
-      es: { secDate: '// FECHA', sDate: 'Fecha', week: 'SEMANA {n}', calOpen: 'Calendario' },
+      hu: { secDate: '// DÁTUM', sDate: 'Dátum', calOpen: 'Naptár' },
+      en: { secDate: '// DATE', sDate: 'Date', calOpen: 'Calendar' },
+      pl: { secDate: '// DATA', sDate: 'Data', calOpen: 'Kalendarz' },
+      de: { secDate: '// DATUM', sDate: 'Datum', calOpen: 'Kalender' },
+      es: { secDate: '// FECHA', sDate: 'Fecha', calOpen: 'Calendario' },
     },
   });
 })();

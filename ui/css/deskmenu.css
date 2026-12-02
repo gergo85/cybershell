@@ -30,9 +30,8 @@
 .dm-mark { flex: none; width: 18px; height: 18px; display: grid; place-items: center; color: var(--c-main); }
 .dm-mark svg { width: 15px; height: 15px; }
 .dm-radio { width: 7px; height: 7px; border-radius: 50%; background: var(--c-main); box-shadow: 0 0 6px var(--c-main-glow); }
-.dm-icon { flex: none; width: 16px; height: 16px; display: grid; place-items: center; }
-.dm-icon img { width: 16px; height: 16px; object-fit: contain; }
-.dm-item.off .dm-icon img { opacity: .45; }
+.dm-mark img { width: 16px; height: 16px; object-fit: contain; }
+.dm-item.off .dm-mark img { opacity: .45; }
 .dm-label { flex: 1; overflow: hidden; text-overflow: ellipsis; }
 /* a gyorsbetűk aláhúzása csak billentyűhasználat után látszik (ahogy a Windowsban) */
 .desk:not(.kbd) .dm-label u { text-decoration: none; }

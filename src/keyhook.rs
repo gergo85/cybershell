@@ -5,6 +5,10 @@
 //! engedték fel, a felengedést elnyeljük, és helyette egy semleges „takaró” billentyűt
 //! (0xE8, nincs hozzárendelve) küldünk a Win felengedése elé – így az Intéző nem nyitja meg
 //! a saját Start menüjét. A Win+bármi kombinációk (Win+E, Win+L, Win+Shift+S…) érintetlenek.
+//! Ismert korlát: egyes újabb Windows 11-ek (pl. a 26300-as Insider build) a Win gombot akkor
+//! is feldolgozzák, ha elnyeljük, ezért ismételt Win-nyomásra a saját Start menüjük is megjelenik.
+//! Nem sikerült megakadályozni: sem a lenyomás és a felengedés elnyelése, sem a megjelenő gyári
+//! menü bezárása (Esc, elrejtés, a fókusz elvétele) nem segített.
 //! A rendszergazdaként futó ablakok előtt a Windows nem enged figyelni: ott a gyári menü jön.
 
 use std::sync::OnceLock;
@@ -13,7 +17,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use windows::Win32::Foundation::{LPARAM, LRESULT, WPARAM};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, SendInput, VIRTUAL_KEY, VK_LWIN, VK_RWIN,
+    GetAsyncKeyState, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, SendInput, VIRTUAL_KEY,
+    VK_CONTROL, VK_LWIN, VK_MENU, VK_RWIN, VK_SHIFT,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     CallNextHookEx, GetMessageW, KBDLLHOOKSTRUCT, LLKHF_INJECTED, MSG, SetWindowsHookExW, WH_KEYBOARD_LL, WM_KEYDOWN, WM_KEYUP,
@@ -90,7 +95,9 @@ unsafe extern "system" fn hook(code: i32, wp: WPARAM, lp: LPARAM) -> LRESULT {
     }
     if WIN_DOWN.load(Ordering::Relaxed) && down {
         WIN_USED.store(true, Ordering::Relaxed);
-        if vk == b'S' as u16 {
+        // csak a puszta Win+S (a Win+Shift+S a Windows képmetszője)
+        let held = |k: VIRTUAL_KEY| unsafe { GetAsyncKeyState(k.0 as i32) } < 0;
+        if vk == b'S' as u16 && !(held(VK_SHIFT) || held(VK_CONTROL) || held(VK_MENU)) {
             S_EATEN.store(true, Ordering::Relaxed);
             fire("search");
             return LRESULT(1);

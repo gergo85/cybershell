@@ -65,7 +65,7 @@
             </div>
             <section class="rail-credit">
               <div class="credit-by"><span>${T('madeBy')}</span><b>${T('author')}</b></div>
-              <div class="credit-by credit-ver"><span>${T('version')}</span><b id="appVer">v2.3</b></div>
+              <div class="credit-by credit-ver"><span>${T('version')}</span><b id="appVer">v2.4</b></div>
               <div class="credit-btns">
                 <button class="sbtn mini" data-cmd="store" title="${T('storeHint')}">${svg('store')}<span>Microsoft Store</span></button>
                 <button class="sbtn mini" data-cmd="github">${svg('github')}<span>GitHub</span></button>

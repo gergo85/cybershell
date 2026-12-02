@@ -26,9 +26,12 @@
         const c = it.card;
         const rel = (r) => ({ x: r.x - c.x, y: r.y - c.y, w: r.w, h: r.h });
         const icon = it.icon ? `<img src="${esc(it.icon)}" alt="">` : svg('app');
+        // kis méretre tett ablaknál a kép alatt is ott az ikon: ha a Windows nem őrizte meg a
+        // képét (a kiskép üres), ez látszik
+        const min = `<div class="pk-min">${icon}<span>${T('peekMin')}</span></div>`;
         const inner = it.thumb
-          ? `<i class="pk-frame" style="${box(rel(it.thumb))}"></i>`
-          : `<div class="pk-min">${icon}<span>${T('peekMin')}</span></div>`;
+          ? `${it.iconic ? min : ''}<i class="pk-frame" style="${box(rel(it.thumb))}"></i>`
+          : min;
         return `<div class="pk-card${it.active ? ' active' : ''}${it.iconic ? ' iconic' : ''}" data-hwnd="${it.hwnd}" style="${box(c)}">
             <div class="pk-title">${icon}<span>${esc(it.title)}</span><button class="pk-x" data-close>${svg('close')}</button></div>
             <div class="pk-box" style="${box(rel(it.box))}">${inner}</div>

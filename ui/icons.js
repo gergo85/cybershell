@@ -166,6 +166,15 @@ window.HUB_ICONS = {
   ghost:    '<path d="M5 21V10a7 7 0 0 1 14 0v11l-2.5-2-2 2-2.5-2-2.5 2-2-2z"/><path d="M9.5 10h.01M14.5 10h.01" stroke-width="2.4"/>',
   smile:    '<circle cx="12" cy="12" r="9"/><path d="M8 14c1 2 2.5 3 4 3s3-1 4-3"/><path d="M9 9.5h.01M15 9.5h.01" stroke-width="2.4"/>',
   planet:   '<circle cx="12" cy="12" r="5.5"/><path d="M6.5 14.5C2 17.5 2 19.5 6 18.6c3.3-.7 8.3-3.4 11.8-6.4 3.6-3.1 4.3-5.3.8-4.6"/>',
+  // az ikonválasztó további ikonjai (v2.4)
+  tv:       '<path d="M3 7h18v12H3z"/><path d="M8 3l4 4 4-4"/><path d="M8 22h8"/>',
+  users:    '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.4-3.5 3-5.5 6.5-5.5s6.1 2 6.5 5.5"/><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4"/><path d="M18 14.8c2 .7 3.3 2.5 3.5 5.2"/>',
+  todo:     '<path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/><path d="M10 6h11M10 12h11M10 18h11"/>',
+  stats:    '<path d="M3 21h18"/><path d="M5 14h3v7H5z"/><path d="M10.5 9h3v12h-3z"/><path d="M16 4h3v17h-3z"/>',
+  puzzle:   '<path d="M4 7h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4h-4a2 2 0 1 0-4 0H4z"/>',
+  food:     '<path d="M5 3v5a2.5 2.5 0 0 0 5 0V3"/><path d="M7.5 3v18"/><path d="M16 21V3c2.5 1.5 3.5 4.5 3.5 9H16"/>',
+  train:    '<path d="M6 3h12v13H6z"/><path d="M6 10h12"/><path d="M9 13h.01M15 13h.01" stroke-width="2.4"/><path d="M8 16l-2 5M16 16l2 5"/>',
+  sync:     '<path d="M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4"/><path d="M20 12a8 8 0 0 1-14 5.3"/><path d="M6 21v-4h4"/>',
 };
 
 // Ha nincs megadva ikon, a program neve és útvonala alapján választunk.

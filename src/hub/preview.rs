@@ -45,6 +45,8 @@ pub(crate) struct PeekWin {
     /// Kis méretből előhozott ablakok, amelyeknek az animációit (a kicsinyítésük lefutása után)
     /// vissza kell kapcsolni: (ablak, mikor).
     pub(crate) fx_restore: Vec<(isize, Instant)>,
+    /// A Chromium-alapú programoknak szóló jelzés, hogy kisképek látszanak (lásd [`peek::ThumbSignal`]).
+    pub(crate) signal: peek::ThumbSignal,
 }
 
 impl PeekWin {
@@ -65,6 +67,7 @@ impl PeekWin {
             asked_at: None,
             shown: None,
             fx_restore: Vec::new(),
+            signal: peek::ThumbSignal::new(),
         }
     }
 
@@ -147,11 +150,9 @@ impl Hub {
     /// Az ikonsáv egy több ablakos program fölött időzik: elrendezzük a kisképeket,
     /// és elküldjük a felületnek. Megjelenni akkor fog, amikor a felület kirajzolta.
     pub(crate) fn peek_open(&mut self, idx: usize, msg: &serde_json::Value) {
-        if self.peek.is_none() {
-            return;
-        }
+        let Some(dest) = self.peek.as_ref().map(|p| p.hwnd) else { return };
         let Some((bar_rect, bar_edge, bar_scale, bar_mon)) = self.bars.get(idx).map(|b| (b.rect, b.edge, b.scale, b.mon)) else { return };
-        if self.fullscreen.contains(&bar_mon) || self.settings_visible() {
+        if self.fullscreen.contains(&bar_mon) {
             self.peek_hide();
             return;
         }
@@ -200,8 +201,8 @@ impl Hub {
                 w: peek::CARD_W - 2.0 * peek::INSET,
                 h: peek::THUMB_H - peek::INSET,
             };
-            // kis méretre tett ablakról a Windows nem ad élő képet: ott az ikon látszik
-            let src = if win.iconic { None } else { peek::visible_source(win.hwnd) };
+            // kis méretre tett ablaknál a kicsinyítés előtti utolsó kép (ha nincs, az ikon látszik)
+            let src = if win.iconic { peek::iconic_source(dest, win.hwnd) } else { peek::visible_source(win.hwnd) };
             let thumb = src.map(|s| peek::fit(boxr, &s));
             if let (Some(s), Some(t)) = (src, thumb) {
                 pending.push((win.hwnd, t.to_phys(scale), s));
@@ -244,6 +245,8 @@ impl Hub {
         pk.seq += 1;
         pk.asked_at = Some(Instant::now());
         pk.pending = pending;
+        // már most, hogy a takart Chrome-ablakok a megjelenésig újrarajzolhassanak
+        pk.signal.set(!pk.pending.is_empty());
         pk.hwnds = hwnds;
         pk.target = target;
         pk.hide_at = None;
@@ -316,6 +319,7 @@ impl Hub {
         pk.seq += 1;
         pk.asked_at = Some(Instant::now());
         pk.pending.clear();
+        pk.signal.set(false);
         pk.hwnds = vec![win.hwnd.0 as isize];
         // a menü célja (az Új ablak nyitásához): kitűzött app sorszáma vagy futó program kulcsa
         pk.target = json!({ "menu": true, "id": msg["id"], "key": msg["key"] });
@@ -370,6 +374,7 @@ impl Hub {
         pk.hide_at = None;
         pk.refresh_at = None;
         pk.hovered = false;
+        pk.signal.set(false);
         for (id, _) in pk.thumbs.drain(..) {
             peek::drop_thumb(id);
         }
@@ -400,6 +405,7 @@ impl Hub {
             // még meg sem jelent: a folyamatban lévő elrendezést eldobjuk
             pk.seq += 1;
             pk.pending.clear();
+            pk.signal.set(false);
         }
     }
 
@@ -437,6 +443,9 @@ impl Hub {
                     pk.release(s);
                 }
                 self.peek_hide();
+                // nyitott beállítások mellől: kiúsznak, hogy a kiválasztott ablak látsszon (mint
+                // amikor egy programikonra kattintanak)
+                self.settings_dismiss();
                 wintrack::activate(h);
                 self.last_fg = Some(h);
                 self.last_state.clear();
